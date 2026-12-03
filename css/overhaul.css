@@ -1241,11 +1241,11 @@ button, input, select, textarea { font-family: inherit; }
 @media (max-width: 1180px) {
   #app #fab-menu {
     position: fixed;
-    top: 94px;
+    top: 154px;
     right: 12px;
     bottom: auto;
     left: auto;
-    max-height: calc(100dvh - 106px);
+    max-height: calc(100dvh - 166px);
   }
 }
 
@@ -1258,10 +1258,10 @@ button, input, select, textarea { font-family: inherit; }
     min-height: 44px;
   }
   #app #fab-menu {
-    top: 88px;
+    top: 148px;
     right: 10px;
     width: min(360px, calc(100vw - 20px));
-    max-height: calc(100dvh - 100px);
+    max-height: calc(100dvh - 160px);
     padding: 12px;
   }
 }
