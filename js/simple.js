@@ -911,6 +911,9 @@ const els = {
   btnEvents: document.getElementById('btn-events'),
 
   summary: document.getElementById('summary'),
+  dashboardDate: document.getElementById('dashboard-date'),
+  btnHeadingNew: document.getElementById('btn-heading-new'),
+  btnHeadingToday: document.getElementById('btn-heading-today'),
 
   rows: document.getElementById('rows'),
   modal: document.getElementById('modal'),
@@ -1078,7 +1081,7 @@ function toast(msg) {
   el.textContent = text;
   el.classList.add('is-show');
   window.clearTimeout(__toastTimer);
-  __toastTimer = window.setTimeout(() => el.classList.remove('is-show'), 1500);
+  __toastTimer = window.setTimeout(() => el.classList.remove('is-show'), 2600);
 }
 
 function toastSaved(message) {
@@ -1170,53 +1173,74 @@ function renderLoginNow() {
   els.loginNow.textContent = `Hoy: ${nowHuman()}`;
 }
 
+function renderDashboardDate() {
+  if (!els.dashboardDate) return;
+  const now = new Date();
+  els.dashboardDate.textContent = new Intl.DateTimeFormat('es-MX', {
+    day: '2-digit',
+    month: 'short',
+    year: 'numeric',
+  }).format(now);
+  els.dashboardDate.dateTime = todayISO();
+}
+
 function renderSummary(allRecords) {
   if (!els.summary) return;
-  const { start, end, status } = getFilters();
+  const { start, end } = getFilters();
   const list = filteredRecords(allRecords || []);
   const s = summarizeRecords(list);
-  const user = getCurrentUser();
-  const p = loadProfile(user);
   const month = safeStr(els.filterMonth?.value);
-  const periodo = month || (start ? safeStr(start).slice(0, 7) : end ? safeStr(end).slice(0, 7) : '—');
-  const rangeLabel = start || end ? `${start || '—'} → ${end || '—'}` : 'Sin rango';
-  const sessionName = safeStr(p.full_name) || safeStr(user?.name) || '—';
+  const periodo = month || (start || end ? `${start || 'Inicio'} → ${end || 'Fin'}` : 'Todos los periodos');
   const donePct = s.all ? Math.round((s.done / s.all) * 100) : 0;
 
   els.summary.innerHTML = `
     <div class="summary-card">
-      <div class="summary-k">Resumen Mensual (${escapeHtml(periodo)})</div>
-      <div class="donut-wrap">
-        <div class="donut" style="--done:${donePct}">
-          <div class="donut-center" aria-hidden="true"></div>
-        </div>
-        <div>
-          <div class="summary-big">${s.all}</div>
-          <div class="summary-row">
-            <span class="mini"><span class="mini-dot"></span>${s.done} Realizadas</span>
-            <span class="mini"><span class="mini-dot warn"></span>${s.pend} Pendientes</span>
-          </div>
-          <div class="summary-v small">Rango: ${escapeHtml(rangeLabel)}</div>
-        </div>
+      <div class="summary-k">
+        <svg class="line-icon summary-icon" viewBox="0 0 24 24" aria-hidden="true">
+          <rect x="3" y="3" width="18" height="18" rx="3" />
+          <path d="M8 8h8M8 12h8M8 16h5" />
+        </svg>
+        <span>Actividades en vista</span>
       </div>
+      <div class="summary-big">${s.all}</div>
+      <div class="summary-caption">${escapeHtml(periodo)}</div>
     </div>
     <div class="summary-card">
-      <div class="summary-k">Avance del período</div>
-      <div class="summary-progress">
+      <div class="summary-k">
+        <svg class="line-icon summary-icon" viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="12" r="9" />
+          <path d="M12 7v5l3 2" />
+        </svg>
+        <span>Pendientes</span>
+      </div>
+      <div class="summary-big">${s.pend}</div>
+      <div class="summary-caption">Por atender o en proceso</div>
+    </div>
+    <div class="summary-card">
+      <div class="summary-k">
+        <svg class="line-icon summary-icon" viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="12" r="9" />
+          <path d="m8 12 3 3 5-6" />
+        </svg>
+        <span>Realizadas</span>
+      </div>
+      <div class="summary-big">${s.done}</div>
+      <div class="summary-caption">${donePct}% de las actividades en vista</div>
+    </div>
+    <div class="summary-card summary-card-progress">
+      <div class="summary-progress-heading">
+        <div class="summary-k">
+          <svg class="line-icon summary-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M3 3v18h18M7 14l4-4 3 3 6-7" />
+          </svg>
+          <span>Avance</span>
+        </div>
         <strong>${donePct}%</strong>
-        <span class="summary-progress-track" role="progressbar" aria-label="Avance de actividades realizadas" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${donePct}">
-          <span class="summary-progress-fill" style="width:${donePct}%"></span>
-        </span>
       </div>
-      <div class="summary-v small">${s.done} de ${s.all} actividades realizadas</div>
-      <div class="summary-v small">${s.pend ? `${s.pend} pendiente${s.pend === 1 ? '' : 's'} por atender` : 'Sin pendientes por atender'}</div>
-      <div class="summary-v small">Vista: <b>${escapeHtml(status || 'todas')}</b></div>
-    </div>
-    <div class="summary-card">
-      <div class="summary-k">Sesión</div>
-      <div class="summary-v">${escapeHtml(sessionName)}</div>
-      <div class="summary-v small">Correo: ${escapeHtml(p.email || '—')}</div>
-      <div class="summary-v small">Matrícula: ${escapeHtml(p.matricula || '—')}</div>
+      <span class="summary-progress-track" role="progressbar" aria-label="Avance de actividades realizadas" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${donePct}">
+        <span class="summary-progress-fill" style="width:${donePct}%"></span>
+      </span>
+      <div class="summary-caption">${s.done} realizadas de ${s.all}</div>
     </div>
   `;
 }
@@ -2650,12 +2674,14 @@ document.addEventListener('click', (e) => {
   if (!inside) closeFabMenu();
 });
 
-els.btnNew.addEventListener('click', () => {
+function openQuickActivityFromButton() {
   closeReportsMenu();
   closeFabMenu();
   setActiveNav('btn-home');
   openQuickActivityModal();
-});
+}
+els.btnNew.addEventListener('click', openQuickActivityFromButton);
+els.btnHeadingNew?.addEventListener('click', openQuickActivityFromButton);
 els.btnFullRecord?.addEventListener('click', () => {
   closeReportsMenu();
   closeFabMenu();
@@ -2778,7 +2804,11 @@ els.btnLogout?.addEventListener('click', async () => {
 els.btnClear.addEventListener('click', () => {
   uiState.status = '';
   uiState.page = 1;
-  els.tabButtons.forEach((b) => b.classList.toggle('is-active', b.dataset.status === ''));
+  els.tabButtons.forEach((b) => {
+    const active = b.dataset.status === '';
+    b.classList.toggle('is-active', active);
+    b.setAttribute('aria-pressed', String(active));
+  });
   els.filterMonth.value = '';
   els.filterStart.value = '';
   els.filterEnd.value = '';
@@ -2787,30 +2817,24 @@ els.btnClear.addEventListener('click', () => {
   if (els.filterMaintenance) els.filterMaintenance.value = '';
   render();
 });
-els.btnToday?.addEventListener('click', () => {
+function filterToday() {
   const t = todayISO();
   uiState.page = 1;
   if (els.filterMonth) els.filterMonth.value = '';
   if (els.filterStart) els.filterStart.value = t;
   if (els.filterEnd) els.filterEnd.value = t;
   render();
-});
+}
+els.btnToday?.addEventListener('click', filterToday);
+els.btnHeadingToday?.addEventListener('click', filterToday);
 els.btnThisMonth?.addEventListener('click', () => {
   const now = new Date();
   const m = String(now.getMonth() + 1).padStart(2, '0');
   const y = now.getFullYear();
   const currentMonth = `${y}-${m}`;
-  const records = loadRecords();
-  const hasCurrentRecords = records.some((record) => safeStr(record.date).slice(0, 7) === currentMonth);
-  const latestMonth = records
-    .map((record) => safeStr(record.date).slice(0, 7))
-    .filter(Boolean)
-    .sort()
-    .at(-1);
-  const month = hasCurrentRecords ? currentMonth : (latestMonth || currentMonth);
   uiState.page = 1;
-  if (els.filterMonth) els.filterMonth.value = month;
-  const r = setMonthToRange(month);
+  if (els.filterMonth) els.filterMonth.value = currentMonth;
+  const r = setMonthToRange(currentMonth);
   if (r) {
     if (els.filterStart) els.filterStart.value = r.start;
     if (els.filterEnd) els.filterEnd.value = r.end;
@@ -2823,7 +2847,11 @@ els.tabButtons.forEach((btn) => {
     const st = safeStr(btn.dataset.status);
     uiState.status = st;
     uiState.page = 1;
-    els.tabButtons.forEach((b) => b.classList.toggle('is-active', b === btn));
+    els.tabButtons.forEach((b) => {
+      const active = b === btn;
+      b.classList.toggle('is-active', active);
+      b.setAttribute('aria-pressed', String(active));
+    });
     render();
   });
 });
@@ -2978,6 +3006,7 @@ document.addEventListener('click', (e) => {
 });
 
 els.btnProfileCancel?.addEventListener('click', () => els.profileModal?.close());
+els.profileModal?.addEventListener('close', () => setActiveNav('btn-home'));
 els.profileForm?.addEventListener('submit', (e) => {
   e.preventDefault();
   saveProfileFromForm();
@@ -3012,6 +3041,7 @@ els.btnBulkCancel?.addEventListener('click', () => els.bulkModal?.close());
 function showAppForUser(user) {
   if (els.login) els.login.hidden = true;
   if (els.app) els.app.hidden = false;
+  renderDashboardDate();
   if (els.usermenu) els.usermenu.hidden = false;
   if (els.username) els.username.textContent = user?.name || 'Usuario';
   if (els.btnLogout) els.btnLogout.hidden = false;
