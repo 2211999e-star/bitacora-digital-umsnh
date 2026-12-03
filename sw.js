@@ -2,13 +2,14 @@
  * Cache básico para index + assets del modo simple.
  */
 
-const CACHE_VERSION = 'bitacora-simple-v72';
+const CACHE_VERSION = 'bitacora-simple-v73';
 
 const PRECACHE_URLS = [
   './',
   './index.html',
   './css/simple.css',
   './css/reference-design.css',
+  './css/overhaul.css',
   './js/simple.js',
   './js/config.js',
   './assets/logo_umich.png',
