@@ -1120,6 +1120,11 @@ button, input, select, textarea { font-family: inherit; }
   transition: background-color .16s ease, border-color .16s ease, color .16s ease, box-shadow .16s ease, transform .16s ease;
 }
 
+#app .top-actions .header-action { min-height: 44px; }
+#app main > .panel .filter-actions .btn-ghost,
+#app main > .panel .tab { min-height: 42px; }
+#app .modal-card .btn { min-height: 42px; }
+
 #app .header-action:focus-visible,
 #app .heading-action:focus-visible,
 #app .btn:focus-visible,
@@ -1228,6 +1233,11 @@ button, input, select, textarea { font-family: inherit; }
 }
 
 @media (min-width: 1181px) {
+  #app .top-actions .header-action:not(.header-action-primary):hover {
+    border-color: rgba(192,207,244,.38);
+    background: rgba(255,255,255,.14);
+    color: #fff;
+  }
   #app #fab-menu {
     position: fixed;
     top: auto;
@@ -1257,10 +1267,11 @@ button, input, select, textarea { font-family: inherit; }
   #app .pager .pbtn {
     min-height: 44px;
   }
+  #app .top-actions .header-action { min-height: 44px; }
   #app #fab-menu {
     top: 148px;
-    right: 10px;
-    width: min(360px, calc(100vw - 20px));
+    right: 12px;
+    width: min(360px, calc(100vw - 48px));
     max-height: calc(100dvh - 160px);
     padding: 12px;
   }
